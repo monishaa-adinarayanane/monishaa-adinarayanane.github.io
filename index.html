@@ -551,5 +551,62 @@ h1,h2,h3{font-weight:700!important;letter-spacing:-.03em!important;font-style:no
 .tools span{color:#f6efe4!important}
 :root{--mus:#e3d3b4!important;--pink:#e5dccb!important}.svc i{color:var(--acc)!important;font-size:13px!important}
 </style>
+<!-- Analytics: Google Analytics 4 with consent -->
+<style>
+#cc{position:fixed;left:20px;bottom:20px;z-index:60;max-width:340px;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 40px -20px rgba(0,0,0,.35);padding:16px 18px;font-size:14px;color:var(--ink);display:none}
+#cc p{margin:0 0 12px;color:var(--mute);line-height:1.45}
+#cc div{display:flex;gap:8px}
+#cc button{font:inherit;font-weight:600;border-radius:999px;padding:8px 16px;cursor:pointer;border:1px solid var(--ink);background:transparent;color:var(--ink)}
+#cc button.y{background:var(--ink);color:var(--paper)}
+@media(max-width:520px){#cc{left:12px;right:12px;bottom:12px;max-width:none}}
+</style>
+<div id="cc" role="dialog" aria-label="Cookie choice"><p>I use analytics cookies to see which parts of this page are useful. Is that OK?</p><div><button class="y" id="ccy">Accept</button><button id="ccn">Decline</button></div></div>
+<script>
+(function(){
+  var GA_ID='G-011RHBBP6R'; // replace with your GA4 Measurement ID
+  window.dataLayer=window.dataLayer||[];
+  function gtag(){dataLayer.push(arguments)} window.gtag=gtag;
+  gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied'});
+  var saved=null; try{saved=localStorage.getItem('ma_consent')}catch(e){}
+  if(saved==='yes') gtag('consent','update',{analytics_storage:'granted'});
+  if(GA_ID.indexOf('XXXX')<0){
+    var sc=document.createElement('script'); sc.async=true; sc.src='https://www.googletagmanager.com/gtag/js?id='+GA_ID; document.head.appendChild(sc);
+    gtag('js',new Date()); gtag('config',GA_ID,{send_page_view:false});
+  }
+  var cc=document.getElementById('cc');
+  if(!saved) cc.style.display='block';
+  function choose(v){ try{localStorage.setItem('ma_consent',v)}catch(e){} cc.style.display='none';
+    if(v==='yes'){ gtag('consent','update',{analytics_storage:'granted'}); gtag('event','consent_accepted'); } }
+  document.getElementById('ccy').onclick=function(){choose('yes')};
+  document.getElementById('ccn').onclick=function(){choose('no')};
+
+  // page views, including each case study opened from a folder
+  function pv(){ var h=location.hash.slice(1);
+    gtag('event','page_view',{page_title:document.title+(h?' | '+h:''),page_location:location.href,page_path:location.pathname+(h?'#'+h:'')});
+    }
+  pv(); addEventListener('hashchange',pv);
+
+  // every button and link click
+  document.addEventListener('click',function(e){
+    var a=e.target.closest('a,button'); if(!a||a.closest('#cc')) return;
+    var href=a.getAttribute('href')||'', label=((a.querySelector('h3')||a).textContent||'').replace(/[↗↓→←]/g,'').trim().slice(0,60);
+    var sec=(a.closest('section,header,footer,nav,[id]')||{}).id||'page';
+    var name='button_click';
+    if(/calendly/.test(href)) name='book_call_click';
+    else if(/docs\.google|\.pdf|export\?format=pdf/.test(href)) name='cv_download';
+    else if(/linkedin/.test(href)) name='linkedin_click';
+    else if(/^mailto:/.test(href)) name='email_click';
+    else if(a.classList.contains('folder')) name='case_study_open';
+    else if(href.charAt(0)==='#') name='nav_click';
+    else if(/^https?:/.test(href)) name='outbound_click';
+    gtag('event',name,{link_text:label,link_url:href,section:sec});
+  },true);
+
+  // how far people scroll
+  var marks=[25,50,75,100],done={};
+  addEventListener('scroll',function(){ var d=document.documentElement, p=Math.round((d.scrollTop+innerHeight)/d.scrollHeight*100);
+    marks.forEach(function(m){ if(p>=m&&!done[m]){done[m]=1; gtag('event','scroll_depth',{percent:m});} }); },{passive:true});
+})();
+</script>
 </body>
 </html>
